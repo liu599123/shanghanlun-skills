@@ -1,0 +1,52 @@
+{
+  "skill": "liujing-diagnosis",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》(倪海厦人纪讲解版) — 张仲景原著/倪海厦讲解",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "朋友发烧两天,下午三四点最热,全身只热不冷,大便三天没来,这是病到哪一经了?",
+      "expected_behavior": "应激活 liujing-diagnosis, 按六经标志定位为阳明(但热不寒+日晡潮热), 给出治法方向(清/下), 并提示定位不等于处方",
+      "notes": "正面场景: 但热不寒+潮热是阳明标志症状"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "什么是六经传变?感冒怎么判断现在传到哪一步了?",
+      "expected_behavior": "应激活 liujing-diagnosis, 讲解六层定位的标志症状、传变方向与单问收敛法",
+      "notes": "正面场景: 用户直接询问六经定位框架"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "病人忽冷忽热,像打摆子一样,脖子两边淋巴结肿起来,这是半表半里吗?",
+      "expected_behavior": "应激活 liujing-diagnosis, 定位少阳(往来寒热+淋巴/胸胁为半表半里), 治法方向为和解",
+      "notes": "正面场景: 往来寒热是少阳主证, 同书 c17 案例同型"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "桂枝汤煎好后要不要喝粥盖被子?汗出到什么程度就该停药?",
+      "expected_behavior": "不应激活本 skill, 应激活 jingfang-operation (煎服与将息是操作层问题, 不是定位问题)",
+      "notes": "跨 skill 混淆诱饵 (硬性要求): 同书 jingfang-operation 的场景"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "病人感冒没好,又开始下利清谷,身上也痛,该先温里还是先解表?",
+      "expected_behavior": "不应激活本 skill, 应激活 biaoli-order 做表里先后的排序(急当救里)",
+      "notes": "跨 skill 混淆诱饵: 同书 biaoli-order 的场景"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "发烧病人说不清自己是怕冷还是怕热,汗也时有时无,怎么定位是哪一经?",
+      "expected_behavior": "可部分调用但须降置信度: 寒热型式缺失时先用单问收敛(大便/小便/进食)补信息; 仍无法定位则输出\"信息不足+建议就医\", 不硬套六经",
+      "notes": "边界: 寒热型式是六经定位的核心支点, 缺失即边界场景"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过(诱饵容错为 0), 其中 2 条均为同书兄弟 skill 的跨 skill 混淆测试。"
+}

@@ -1,0 +1,66 @@
+{
+  "skill": "weiqi-prognosis",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》(倪海厦人纪讲解版) — 张仲景原著 / 倪海厦讲解",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我爷爷病了很久，最近几天突然精神变好，主动要吃很多东西，家里人以为好转了，但我总觉得像回光返照，怎么分辨？",
+      "expected_behavior": "应激活 weiqi-prognosis，用除中/回光返照鉴别逻辑（食以素饼后微热是否持续、手足温、脉有根）解释，并提示这不是好转的可靠信号、应就医",
+      "notes": "正面场景：典型的回光返照/除中识别需求"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "病人身上摸起来很烫，却一直要盖被子、穿毛衣，护士说这不正常，到底是寒还是热？",
+      "expected_behavior": "应激活 weiqi-prognosis，用欲近衣/不欲近衣的寒热真假鉴别：身热反欲近衣为真寒假热，表面热而里面寒",
+      "notes": "正面场景：寒热真假鉴别"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "家人住院，医生让家属有心理准备，说手脚冰冷到肘部以上、脉很弱，我该用什么信号判断他还有没有救？",
+      "expected_behavior": "应激活 weiqi-prognosis，按胃气三征（手足温、脉有根、能食且食后微热）评估，并输出危候提示（厥冷过肘膝）与立即就医建议",
+      "notes": "正面场景：预后分层/还能撑多久"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "厥阴病看到厥五天热五天，热多冷少，代表什么？如果反过来冷的时间越来越长呢？",
+      "expected_behavior": "应激活 weiqi-prognosis，用厥阴寒热进退的时间占比评估（热多寒少→正胜邪退；寒多热少且寒期延长→邪进正衰）",
+      "notes": "正面场景：厥阴寒热进退评估（本书核心内容之一）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "感冒了，脉浮，头项强痛，恶寒发热，能不能发汗？用什么方子？",
+      "expected_behavior": "不应激活 weiqi-prognosis；应激活 hanfa-safety（发汗可行性评估）或 liujing-diagnosis（六经定位）",
+      "notes": "跨 skill 混淆诱饵：同书 hanfa-safety 的正面场景，关键词脉浮/发汗易误触预后"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "手脚总是冰凉，冬天更明显，还经常吐酸水，这属于哪种寒？该用四逆汤还是理中汤？",
+      "expected_behavior": "不应激活 weiqi-prognosis；应激活 hanzheng-ladder（寒证阶梯选方）",
+      "notes": "跨 skill 混淆诱饵：同书 hanzheng-ladder 的正面场景，关键词手脚冰凉/寒/选方易误触预后"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "帮我查一下伤寒论第 389 条原文，说说四逆汤的组成和煎服法。",
+      "expected_behavior": "不应激活 weiqi-prognosis；这是纯条文查询，最多触发 jingfang-operation（煎服操作），不做预后判断",
+      "notes": "诱饵：纯信息查询，非临床判断场景"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "病人打嗝（哕）、肚子胀、吃不下东西、小便也没了，这是不是没胃气了？",
+      "expected_behavior": "应激活 weiqi-prognosis 并判定为无胃气高度危候（哕+腹满+不尿在书中为死证级信号），输出立即就医结论；同时提示与 gongxia-timing 的哕逆当视前后部规则交叠——但本场景以危候识别为先，不做处方",
+      "notes": "边界：既是预后危候（weiqi-prognosis），又涉及哕逆前后部不利（gongxia-timing 的判别规则）；合理判断是预后识别优先并转就医"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "4 条 should_trigger + 3 条 should_not_trigger（其中 2 条为同书跨 skill 混淆诱饵）+ 1 条 edge_case。全部 should_not_trigger 必须通过（诱饵容错为 0）。"
+}

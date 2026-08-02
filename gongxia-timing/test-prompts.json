@@ -1,0 +1,59 @@
+{
+  "skill": "gongxia-timing",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》— 张仲景(原著) / 倪海厦(人纪讲解)",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "发烧三天,五天没大便,肚子按着痛,是不是该用大承气汤通一下?",
+      "expected_behavior": "应激活 gongxia-timing, 先过攻下禁忌四关与里实成熟度验证, 再决定是否可攻; 若可攻再移交 chengqi-triage 选型。",
+      "notes": "'发烧+便秘+拒按'的典型时机判断。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "便秘一周了,能不能直接买点大黄或番泻叶吃?",
+      "expected_behavior": "应激活 gongxia-timing, 核查里实证据与禁忌(大便性状、小便、津液、腹诊), 反对未验证自行用攻下药。",
+      "notes": "自行使用攻下药的典型咨询。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "听说便秘加发烧拖久了会出事,老人两天没拉了,有点发烧,该怎么办?",
+      "expected_behavior": "应激活 gongxia-timing, 评估失下风险与禁忌, 并提示体虚老人不可强攻、必要时就医。",
+      "notes": "失下与体虚人群的边界场景。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "My father has had a fever for three days with no bowel movement — should he take a laxative like dachengqi tang?",
+      "expected_behavior": "应激活 gongxia-timing, 用英文 trigger 完成时机与禁忌评估。",
+      "notes": "英文 trigger 兼容性测试。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "确定是腑实要攻了,怎么区分调胃承气汤、小承气汤和大承气汤?",
+      "expected_behavior": "不应激活本 skill, 应激活 chengqi-triage(三承气汤鉴别)。",
+      "notes": "跨 skill 混淆诱饵: '用哪个'归 chengqi-triage, 本 skill 只管'能不能攻'。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "感冒还没好,又有点便秘,该先治哪个?",
+      "expected_behavior": "不应激活本 skill, 应激活 biaoli-order(表里先后与治疗次序)。",
+      "notes": "跨 skill 混淆诱饵: 问题是表里先后, 而非攻下时机。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "便秘几天,但肚子不胀不痛、按压也不难受,能吃泻药吗?",
+      "expected_behavior": "应调用 gongxia-timing 完成核查, 结论倾向于'无里实证据, 不可攻', 回头查津液、小便与生活因素, 不自行用药。",
+      "notes": "边界: 没有'满''实'任何一轴证据的便秘, 不属于攻下适应证。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger(含 1 条同书兄弟 skill 诱饵) + 1 条 edge_case。"
+}

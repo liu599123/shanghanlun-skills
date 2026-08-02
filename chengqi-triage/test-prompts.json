@@ -1,0 +1,59 @@
+{
+  "skill": "chengqi-triage",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》— 张仲景(原著) / 倪海厦(人纪讲解)",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "三个承气汤分别对应什么症状?实而不满、满而不实、满而实怎么理解?",
+      "expected_behavior": "应激活 chengqi-triage, 解释三档鉴别(胃/小肠/大肠 + 实满两轴)并给对应方。",
+      "notes": "概念鉴别直接命中本 skill。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "便秘,按天枢穴很痛,肚子胀得厉害,该用哪个承气汤?",
+      "expected_behavior": "应激活 chengqi-triage, 按'天枢压痛+满而实'定位到大承气汤。",
+      "notes": "腹部压痛定位触发。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "压关元会痛、小腹胀、大便硬,这是小承气还是大承气?",
+      "expected_behavior": "应激活 chengqi-triage, 用'关元/中极定位=小肠'判小承气, 并说明与天枢(大肠)的区分。",
+      "notes": "定位鉴别, 三承气之间的细分。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "What is the difference between tiaowei chengqi tang and dachengqi tang?",
+      "expected_behavior": "应激活 chengqi-triage, 用英文完成三承气鉴别。",
+      "notes": "英文 trigger 兼容性测试。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "发烧加便秘,还不确定该不该泻,先帮我把把关。",
+      "expected_behavior": "不应激活本 skill, 应激活 gongxia-timing(攻下时机与禁忌)。",
+      "notes": "跨 skill 混淆诱饵: '能不能攻'归 gongxia-timing。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "发热大汗大渴,但大便正常,是白虎汤还是承气汤?",
+      "expected_behavior": "不应激活本 skill, 应激活 yangming-heat(阳明经热腑热分流)。",
+      "notes": "跨 skill 混淆诱饵: 经热/腑热大分流归 yangming-heat, 本 skill 只在腑热支内选型。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "便秘,肚子不痛不胀,就是拉不出,该用哪个承气汤?",
+      "expected_behavior": "应调用 chengqi-triage 但结论为'三承气均不适用': 无满无实证据, 应返回 gongxia-timing 查津液/小便, 不硬选。",
+      "notes": "边界: 没有'满/实'任何一轴证据时, 选型前提不成立。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger(含 1 条同书兄弟 skill 诱饵) + 1 条 edge_case。"
+}

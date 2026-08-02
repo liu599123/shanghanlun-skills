@@ -1,0 +1,52 @@
+{
+  "skill": "jingfang-operation",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》(倪海厦人纪讲解版) — 张仲景原著/倪海厦讲解",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "桂枝汤煎好以后要喝粥盖被子吗?出汗到什么程度算到位、什么时候停药?",
+      "expected_behavior": "应激活 jingfang-operation, 输出将息法: 啜热稀粥、温覆、遍身微似汗即达标、一服汗出停后服、禁生冷粘滑五辛酒酪",
+      "notes": "正面场景: 桂枝汤将息法操作"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "麻黄汤的麻黄要先去煮吗?煮多久?为什么?",
+      "expected_behavior": "应激活 jingfang-operation, 输出先煮麻黄一二沸去上沫再下诸药, 并解释去其轻浮上冲之性",
+      "notes": "正面场景: 麻黄先煮去沫的特殊处理"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "附子该用生附子还是炮附子?什么时候用哪种?",
+      "expected_behavior": "应激活 jingfang-operation, 输出生附子去里寒(四逆辈)、炮附子固表虚(桂枝加附子汤)的炮制选择与毒性提醒",
+      "notes": "正面场景: 炮制选择 (p64)"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "这病人咽喉干燥,平常还容易流鼻血,能发汗吗?",
+      "expected_behavior": "不应激活本 skill, 应激活 hanfa-safety 做发汗可行性评估(津亏/衄家禁汗)",
+      "notes": "跨 skill 混淆诱饵 (硬性要求): 同书 hanfa-safety 的场景"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "感冒后一直咳嗽喘,桂枝汤证还在,要加什么药?",
+      "expected_behavior": "不应激活本 skill, 应激活 zhuzheng-fangzheng 做主证匹配与兼证加减(桂枝加厚朴杏仁)",
+      "notes": "跨 skill 混淆诱饵: 同书 zhuzheng-fangzheng 的场景"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "病人是酒客,又有桂枝汤证,按桂枝汤将息法喝粥盖被子可以吗?",
+      "expected_behavior": "边界: 先回到选方层——酒客病不可与桂枝汤(得汤则呕), 属 zhuzheng-fangzheng 的体质禁忌; 若换方则按新方煎服法。本 skill 只提供操作层框架, 应输出\"先确认选方, 再谈煎服\"并联动选方 skill",
+      "notes": "边界: 选方层与操作层的交界, 操作正确也救不了选方错误"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过(诱饵容错为 0), 其中 2 条均为同书兄弟 skill 的跨 skill 混淆测试。"
+}

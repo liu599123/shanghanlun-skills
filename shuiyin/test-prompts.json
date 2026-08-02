@@ -1,0 +1,52 @@
+{
+  "skill": "shuiyin",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》(倪海厦人纪讲解版) — 张仲景原著/倪海厦讲解",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "老是口渴,喝水也不解渴,小便又少,是五苓散证还是白虎汤证?",
+      "expected_behavior": "应激活 shuiyin, 用渴+小便+热型三件套鉴别: 渴+小便不利→水停(五苓散方向), 并核查有无壮热",
+      "notes": "正面场景: 五苓散 vs 白虎的渴鉴别"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "想喝水但喝不了多少,小便清长,身上水肿,水是不是停在身体里?怎么分上中下焦用药?",
+      "expected_behavior": "应激活 shuiyin, 按三焦分层输出水饮定位(上焦半夏/中焦茯苓/下焦猪苓/胸腔十枣汤)",
+      "notes": "正面场景: 水饮三焦定位"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "消渴怎么辨?渴加壮热和渴加小便不利,区别在哪?",
+      "expected_behavior": "应激活 shuiyin, 讲解书中的消渴是鉴别征象: 渴+壮热→白虎方向, 渴+小便不利→五苓散方向, 并提示现代糖尿病需查血糖",
+      "notes": "正面场景: 消渴鉴别"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "阳明病,但热不寒,口渴,是经热还是腑热?白虎汤还是承气汤?",
+      "expected_behavior": "不应激活本 skill, 应激活 yangming-heat 做阳明经热/腑热分流(白虎 vs 承气)",
+      "notes": "跨 skill 混淆诱饵 (硬性要求): 同书 yangming-heat 的场景"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "口渴但不想喝水,舌有齿痕,三阴交一按就痛,是不是瘀血?",
+      "expected_behavior": "不应激活本 skill, 应激活 yuxue-checklist 跑瘀血六征清单(渴不欲饮只是其一, 须合参舌/穴/大便)",
+      "notes": "跨 skill 混淆诱饵: 同书 yuxue-checklist 的场景"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "运动完特别渴,喝了很多水,上厕所也很多,要不要管?",
+      "expected_behavior": "边界: 生理性口渴多属正常, 不套经方框架; 但若持续多饮多尿、消瘦, 提示查血糖(现代消渴/糖尿病), 建议就医",
+      "notes": "边界: 生理与病理的口渴界限"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过(诱饵容错为 0), 其中 2 条均为同书兄弟 skill 的跨 skill 混淆测试。"
+}

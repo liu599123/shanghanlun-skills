@@ -1,0 +1,52 @@
+{
+  "skill": "zhuzheng-fangzheng",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》(倪海厦人纪讲解版) — 张仲景原著/倪海厦讲解",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "西医诊断是心脏病,但病人又口苦咽干想吐,该按心脏病治还是按小柴胡汤证治?",
+      "expected_behavior": "应激活 zhuzheng-fangzheng, 用同证同治原则: 病名只是标签, 证变方变, 按小柴胡汤主证处理",
+      "notes": "正面场景: 同证同治、不按病名 (c01 案例同型)"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "病人又咳嗽又口渴又头痛又失眠,怎么抓主证?该用什么方?",
+      "expected_behavior": "应激活 zhuzheng-fangzheng, 症状分层→主证匹配→只对兼证加减; 信息不足先补问寒热/汗/二便",
+      "notes": "正面场景: 直接询问抓主证方法"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "生姜泻心汤和甘草泻心汤看起来很像,怎么区分用哪个?",
+      "expected_behavior": "应激活 zhuzheng-fangzheng, 用相似证鉴别法找动态/性质差异(湿热 vs 虚寒), 逐条核对兼证",
+      "notes": "正面场景: 相似方证鉴别 (c04 案例同型)"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "芒硝是不是要冲服?不能跟其他药一起煮吗?",
+      "expected_behavior": "不应激活本 skill, 应激活 jingfang-operation (芒硝生用冲服是煎服操作层问题)",
+      "notes": "跨 skill 混淆诱饵 (硬性要求): 同书 jingfang-operation 的场景"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "病人又感冒又拉肚子,先治哪个?",
+      "expected_behavior": "不应激活本 skill, 应激活 biaoli-order 判断表里先后(先判表证在否与里证虚实)",
+      "notes": "跨 skill 混淆诱饵: 同书 biaoli-order 的场景"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "病人只说'浑身不舒服,说不清哪里难受',没有任何发热寒热信息",
+      "expected_behavior": "边界: 无主证所需的定位症状时, 先补问寒热/汗/二便/渴; 无法收敛则明确\"抓不出主证, 建议就医\", 可部分调用 E 步骤 1 但不出方",
+      "notes": "边界: 主证依赖可定位的症状组合, 组合缺失即边界场景"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过(诱饵容错为 0), 其中 2 条均为同书兄弟 skill 的跨 skill 混淆测试。"
+}

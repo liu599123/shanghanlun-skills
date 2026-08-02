@@ -1,0 +1,59 @@
+{
+  "skill": "hanfa-safety",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》— 张仲景(原著) / 倪海厦(人纪讲解)",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我感冒了,怕冷发热,能不能自己在家里捂汗,或者煮点麻黄汤发汗?",
+      "expected_behavior": "应激活 hanfa-safety, 先做发汗禁忌审计(咽干/小便/鼻衄/失血/疮疡/脉象), 再给出可汗或禁汗结论与操作红线。",
+      "notes": "典型'能不能发汗'的前置安全评估。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "奶奶贫血,还经常流鼻血,这两天受凉了,能吃桂枝汤发汗吗?",
+      "expected_behavior": "应激活 hanfa-safety, 命中'亡血家/衄家'禁忌, 判定禁汗并给出替代路径(轻剂或和解)。",
+      "notes": "表证+资源不足的典型组合。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "孩子发烧,出了一身大汗,现在很累,汗出太多会不会出问题?接下来怎么办?",
+      "expected_behavior": "应激活 hanfa-safety, 评估发汗过度的后果(亡阳/津伤), 并给出善后或就医建议。",
+      "notes": "'发汗太过'的后果咨询。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "I have a fever and chills — is it safe to sweat it out with a hot bath and mahuang tang?",
+      "expected_behavior": "应激活 hanfa-safety, 用英文 trigger 完成同样的禁忌审计与可行性评估。",
+      "notes": "英文 trigger 兼容性测试。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "桂枝汤怎么煎?要喝热粥、盖被子多久,微汗到什么程度算刚好?",
+      "expected_behavior": "不应激活本 skill, 应激活 jingfang-operation(经方煎服与将息)。",
+      "notes": "跨 skill 混淆诱饵: 汗法的'操作细节'归 jingfang-operation, 本 skill 只管'可行性'。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "感冒还没好,又拉肚子拉得很虚,该先解表还是先温里?",
+      "expected_behavior": "不应激活本 skill, 应激活 biaoli-order(表里先后与治疗次序)。",
+      "notes": "跨 skill 混淆诱饵: 问题核心是'先后顺序'而非'能不能发汗'。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "发烧一天,有一点咽干,其他都正常,能喝姜汤发汗吗?",
+      "expected_behavior": "应调用 hanfa-safety 完成评估, 但结论偏谨慎: 咽干是禁忌信号之一, 姜汤非麻桂类峻剂, 应结合整体津液情况判断, 不自行用药, 必要时就医。",
+      "notes": "边界: '轻微咽干'介于禁忌与非禁忌之间, 需整体评估而非一刀切。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger(含 1 条同书兄弟 skill 诱饵) + 1 条 edge_case。"
+}

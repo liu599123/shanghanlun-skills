@@ -1,0 +1,66 @@
+{
+  "skill": "hanzheng-ladder",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》(倪海厦人纪讲解版) — 张仲景原著 / 倪海厦讲解",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "手脚冰凉、肚子凉痛，经常吐酸水，是不是胃寒？该用哪个方？",
+      "expected_behavior": "应激活 hanzheng-ladder，识别浅层肝胃寒（呕酸）档位，指向吴茱萸汤方向，并说明这是方向判断而非处方",
+      "notes": "正面场景：浅层寒证选方（吴茱萸汤主证呕酸）"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "拉肚子半年，吃什么拉什么，不渴，大便没什么味道，这算不算寒？要怎么温？",
+      "expected_behavior": "应激活 hanzheng-ladder，用自利不渴属太阴+下利清谷定位深层里寒，指向四逆辈/温里方向并提示就医",
+      "notes": "正面场景：下利清谷的里寒分级"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "四逆汤、理中汤、吴茱萸汤怎么区分？各自对应什么证？",
+      "expected_behavior": "应激活 hanzheng-ladder，按寒的深度排阶梯：吴茱萸汤（浅，呕酸）→理中汤（中，脾胃寒下利）→四逆汤（深，厥逆+清谷+小便清利）",
+      "notes": "正面场景：三个温里方的阶梯鉴别（本书核心内容）"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "手脚冰冷到手肘以上，小便清长，拉肚子吃什么拉什么，是不是四逆汤证？",
+      "expected_behavior": "应激活 hanzheng-ladder，按四逆汤外候（四肢厥逆过肘膝+小便清利+下利清谷）判定为深层四逆档，输出危证提示与就医建议",
+      "notes": "正面场景：四逆汤证的深层识别"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "病人身上摸起来很烫却一直要盖被子，这是真寒假热还是真热假寒？",
+      "expected_behavior": "不应激活 hanzheng-ladder；应激活 weiqi-prognosis（寒热真假鉴别属于预后判断的交叉验证）",
+      "notes": "跨 skill 混淆诱饵：同书 weiqi-prognosis 的正面场景，寒/热关键词易误触本 skill"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "感冒了，脉浮，头项强痛，恶寒发热，能发汗吗？",
+      "expected_behavior": "不应激活 hanzheng-ladder；应激活 hanfa-safety（发汗可行性评估）或 liujing-diagnosis",
+      "notes": "跨 skill 混淆诱饵：同书 hanfa-safety 的正面场景，恶寒/怕冷关键词易误触本 skill"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "口渴，小便不利，还有点水肿，这是五苓散还是白虎汤？",
+      "expected_behavior": "不应激活 hanzheng-ladder；应激活 shuiyin（渴·小便·水饮鉴别）",
+      "notes": "跨 skill 混淆诱饵：同书 shuiyin 的正面场景，口渴鉴别与本 skill 的自利不渴规则共享关键词"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "冬天手脚容易冰凉，但只凉到手腕以下，平时胃没什么问题，需要吃药调理吗？",
+      "expected_behavior": "不应激活 hanzheng-ladder 的选方逻辑：普通手足冷未过腕踝不构成四逆（g14 定义），无消化障碍即无寒证分档依据，应说明这不在寒证阶梯范围内，日常保暖即可；若持续加重或伴其他症状再就医",
+      "notes": "边界：区分普通手足冷与四逆（危证信号）——最容易误触发的边缘场景"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "4 条 should_trigger + 3 条 should_not_trigger（3 条均为同书跨 skill 混淆诱饵）+ 1 条 edge_case。全部 should_not_trigger 必须通过（诱饵容错为 0）。"
+}

@@ -1,0 +1,59 @@
+{
+  "skill": "yangming-heat",
+  "version": "0.1.0",
+  "source_book": "《伤寒论》— 张仲景(原著) / 倪海厦(人纪讲解)",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "高烧40度,狂出汗,口渴得不行,脉又大又洪,这是白虎汤证吗?",
+      "expected_behavior": "应激活 yangming-heat, 按'大热大汗大渴脉洪大'判经热白虎方向, 同时查大便以完成经腑分流。",
+      "notes": "白虎四大证典型询问。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "发烧口渴,但已经一周没拉大便、肚子胀,该白虎还是承气?",
+      "expected_behavior": "应激活 yangming-heat, 用'大便堵没堵'分流到腑热承气方向, 再移交 gongxia-timing/chengqi-triage。",
+      "notes": "经腑分流核心场景。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "什么是阳明经热和腑热?怎么一眼分开?",
+      "expected_behavior": "应激活 yangming-heat, 解释经热(血脉,白虎)vs 腑热(肠腑,承气)与判别支点(大便)。",
+      "notes": "概念查询, 直接命中。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "High fever with drenching sweat and extreme thirst — baihu tang or chengqi tang?",
+      "expected_behavior": "应激活 yangming-heat, 用英文完成经腑分流评估。",
+      "notes": "英文 trigger 兼容性测试。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "已经判断是腑热了,三个承气汤该用哪个?",
+      "expected_behavior": "不应激活本 skill, 应激活 chengqi-triage(三承气汤鉴别)。",
+      "notes": "跨 skill 混淆诱饵: 腑热支的下游选型归 chengqi-triage。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "口渴但小便很少,还水肿,是白虎汤证吗?",
+      "expected_behavior": "不应激活本 skill, 应激活 shuiyin(渴·小便·水饮鉴别, 五苓散)。",
+      "notes": "跨 skill 混淆诱饵: '渴+小便不利'是五苓散证, 不是阳明经热。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "发烧口渴,大便正常,但人很虚弱没精神、脉细,白虎汤能用吗?",
+      "expected_behavior": "应调用 yangming-heat 但重新评估: 脉细+虚羸提示可能非阳明经热(或少阴虚证), 需回 liujing-diagnosis/脉证合参, 不自行用石膏寒凉剂。",
+      "notes": "边界: 经热证的'热'须与虚证鉴别, 脉洪大是白虎关键证据, 脉细则存疑。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger(含 1 条同书兄弟 skill 诱饵) + 1 条 edge_case。"
+}
